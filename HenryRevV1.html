@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LKG Flashcard Studio — English Picture Study, Match & Quiz</title>
+<style>
+  :root {
+    --bg-color: #F4F7FA;
+    --surface: #FFFFFF;
+    --primary: #0066CC;
+    --primary-hover: #0052A3;
+    --primary-light: #E6F0FA;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --success: #16A34A;
+    --success-bg: #DCFCE7;
+    --danger: #DC2626;
+    --danger-bg: #FEE2E2;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang HK", "Microsoft JhengHei", sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+  }
+
+  header {
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 0.85rem 1.5rem;
+  }
+
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0, 102, 204, 0.25);
+  }
+
+  .brand h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .brand span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .nav-tabs {
+    display: flex;
+    background: var(--bg-color);
+    padding: 4px;
+    border-radius: var(--radius-md);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    padding: 0.52rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .nav-btn:hover {
+    color: var(--primary);
+  }
+
+  .nav-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  main {
+    flex: 1;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+
+  .view-section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .view-section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Filter Bar */
+  .filter-bar {
+    background: var(--surface);
+    padding: 0.85rem 1.15rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .filter-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 0.25rem;
+  }
+
+  .filter-chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-main);
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .filter-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .filter-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+
+  .rhyme-subbar {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    padding-left: 0.35rem;
+    border-left: 2px solid var(--border);
+    margin-left: 0.2rem;
+  }
+
+  .rhyme-subbar.visible {
+    display: flex;
+  }
+
+  .btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1.1rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(0, 102, 204, 0.2);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--bg-color);
+    border-color: #CBD5E1;
+  }
+
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: #FECACA;
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  .progress-wrapper {
+    background: var(--surface);
+    padding: 0.95rem 1.25rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 1.35rem;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--bg-color);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+    width: 0%;
+  }
+
+  /* ==================== PLAY MODE ==================== */
+  .play-stage {
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  .flashcard-scene {
+    width: 100%;
+    height: 395px;
+    perspective: 1200px;
+    margin-bottom: 1.35rem;
+    cursor: pointer;
+  }
+
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-style: preserve-3d;
+  }
+
+  .flashcard-scene.flipped .flashcard-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flashcard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 1.75rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    transition: box-shadow 0.25s ease;
+  }
+
+  .flashcard-scene:hover .flashcard-face {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .flashcard-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    border-top: 5px solid var(--primary);
+  }
+
+  .card-top-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .rhyme-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: #FEF3C7;
+    color: #92400E;
+  }
+
+  .card-visual {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+    gap: 0.75rem;
+    overflow: hidden;
+  }
+
+  .card-svg-box {
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F8FAFC;
+    border-radius: 24px;
+    padding: 10px;
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+  }
+
+  .card-svg-box:hover {
+    transform: scale(1.04);
+  }
+
+  .card-svg-box svg, .card-svg-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  .card-word {
+    font-size: 2.15rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .card-answer-text {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .card-sub-text {
+    font-size: 0.98rem;
+    color: var(--text-muted);
+    max-width: 92%;
+  }
+
+  .hint-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    display: none;
+  }
+
+  .hint-box.visible {
+    display: inline-block;
+  }
+
+  .card-footer-tip {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .play-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  /* ==================== MATCHING MODE (PICTURE <-> ENGLISH) ==================== */
+  .match-container {
+    max-width: 840px;
+    margin: 0 auto;
+  }
+
+  .match-header-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 1rem 1.3rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .match-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  .match-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .match-tile {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    min-height: 126px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.35rem;
+  }
+
+  .match-tile:hover:not(.matched) {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .match-tile.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: scale(1.02);
+  }
+
+  .match-tile.matched {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+    cursor: default;
+  }
+
+  .match-tile.mismatch {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .match-kind {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .match-tile.matched .match-kind {
+    color: var(--success);
+  }
+
+  .match-pic-wrap {
+    width: 74px;
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .match-pic-wrap svg, .match-pic-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .match-value {
+    font-size: 1.15rem;
+    font-weight: 800;
+    word-break: break-word;
+  }
+
+  .match-complete-banner {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 1.75rem;
+    text-align: center;
+    display: none;
+  }
+
+  .match-complete-banner.visible {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  /* ==================== QUIZ MODE (PICTURE -> ENGLISH) ==================== */
+  .quiz-container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .quiz-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 2rem;
+  }
+
+  .quiz-top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .score-pill {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+
+  .quiz-prompt-area {
+    text-align: center;
+    margin-bottom: 1.65rem;
+  }
+
+  .quiz-prompt-area .card-svg-box {
+    margin: 0 auto 1rem;
+    width: 165px;
+    height: 165px;
+  }
+
+  .quiz-question-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.95rem 1rem;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: center;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+  }
+
+  .option-btn.correct {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .option-btn.wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .quiz-feedback {
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .quiz-feedback.correct {
+    display: flex;
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .quiz-feedback.wrong {
+    display: flex;
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .quiz-summary {
+    text-align: center;
+    padding: 1.5rem 0;
+  }
+
+  .quiz-summary-score {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0.5rem 0;
+  }
+
+  /* ==================== EDIT MODE ==================== */
+  .edit-toolbar {
+    background: var(--surface);
+    padding: 1.1rem 1.3rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .search-input {
+    padding: 0.58rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    min-width: 220px;
+    flex: 1;
+    max-width: 340px;
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--primary);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.1rem;
+  }
+
+  .grid-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+  }
+
+  .grid-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .grid-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .grid-card-thumb {
+    width: 100%;
+    height: 112px;
+    background: #F8FAFC;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.8rem;
+    padding: 8px;
+    cursor: zoom-in;
+  }
+
+  .grid-card-thumb svg, .grid-card-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .grid-card-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.15rem;
+  }
+
+  .grid-card-answer {
+    font-size: 0.92rem;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .grid-card-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.85rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .grid-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.7rem;
+  }
+
+  .grid-card-actions .btn {
+    flex: 1;
+  }
+
+  /* ==================== MODALS ==================== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 100;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 490px;
+    padding: 1.75rem;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+  }
+
+  .modal-header h2 {
+    font-size: 1.22rem;
+    font-weight: 700;
+  }
+
+  .close-modal {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .form-group {
+    margin-bottom: 0.95rem;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: var(--text-main);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.94rem;
+    outline: none;
+    background: var(--surface);
+  }
+
+  .form-control:focus {
+    border-color: var(--primary);
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.35rem;
+  }
+
+  .image-modal-content {
+    text-align: center;
+  }
+
+  .image-modal-preview {
+    width: 250px;
+    height: 250px;
+    margin: 0 auto 1rem;
+    background: #F8FAFC;
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .image-modal-preview svg, .image-modal-preview img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .toast {
+    background: #1E293B;
+    color: #fff;
+    padding: 0.75rem 1.2rem;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    font-size: 0.9rem;
+    font-weight: 500;
+    animation: slideUp 0.25s ease;
+  }
+
+  .toast.success { border-left: 4px solid var(--success); }
+  .toast.error { border-left: 4px solid var(--danger); }
+  .toast.info { border-left: 4px solid var(--primary); }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 720px) {
+    .match-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .header-inner { justify-content: center; }
+    .flashcard-scene { height: 355px; }
+    .card-word { font-size: 1.75rem; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .match-grid { grid-template-columns: repeat(2, 1fr); }
+    .rhyme-subbar { border-left: none; padding-left: 0; margin-left: 0; }
+    .toast-container { left: 1rem; right: 1rem; bottom: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">Aa</div>
+      <div>
+        <h1>LKG Flashcard Studio</h1>
+        <span>Study Set • Picture Match • Picture Quiz</span>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-btn active" data-tab="play" onclick="switchMode('play')">🎴 Study</button>
+      <button class="nav-btn" data-tab="match" onclick="switchMode('match')">🧩 Match</button>
+      <button class="nav-btn" data-tab="quiz" onclick="switchMode('quiz')">🎯 Quiz</button>
+      <button class="nav-btn" data-tab="edit" onclick="switchMode('edit')">✏️ Edit (<span id="deckCountBadge">65</span>)</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Shared Category & Phonics Filter Bar -->
+  <div id="sharedFilterBar" class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-chip active" data-cat="all" onclick="setCategoryFilter('all')">All (<span id="countAll">65</span>)</button>
+    <button class="filter-chip" data-cat="vocab" onclick="setCategoryFilter('vocab')">Vocabulary (<span id="countVocab">37</span>)</button>
+    <button class="filter-chip" data-cat="phonics" onclick="setCategoryFilter('phonics')">Phonics Rimes (<span id="countPhonics">12</span>)</button>
+    <button class="filter-chip" data-cat="colour" onclick="setCategoryFilter('colour')">Colours (<span id="countColour">10</span>)</button>
+    <button class="filter-chip" data-cat="opposite" onclick="setCategoryFilter('opposite')">Opposites (<span id="countOpposite">10</span>)</button>
+
+    <div id="rhymeSubbar" class="rhyme-subbar">
+      <span class="filter-label">Rime:</span>
+      <button class="filter-chip active" data-rhyme="all" onclick="setRhymeFilter('all')">All (-an/-at/-en)</button>
+      <button class="filter-chip" data-rhyme="-an" onclick="setRhymeFilter('-an')">-an</button>
+      <button class="filter-chip" data-rhyme="-at" onclick="setRhymeFilter('-at')">-at</button>
+      <button class="filter-chip" data-rhyme="-en" onclick="setRhymeFilter('-en')">-en</button>
+    </div>
+  </div>
+
+  <!-- ==================== STUDY / PLAY MODE ==================== -->
+  <section id="playSection" class="view-section active">
+    <div class="play-stage">
+      <div class="progress-wrapper">
+        <div class="progress-header">
+          <span id="playProgressLabel">Card 1 of 65</span>
+          <span id="playPercentLabel">2%</span>
+        </div>
+        <div class="progress-track">
+          <div id="playProgressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="flashcardScene" class="flashcard-scene" onclick="flipCard()">
+        <div class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <div class="card-top-row">
+              <span id="playFrontBadge" class="card-badge">Vocabulary</span>
+              <span id="playRhymeTag" class="rhyme-tag" style="display:none;"></span>
+            </div>
+            <div class="card-visual">
+              <div id="playFrontImg" class="card-svg-box" onclick="event.stopPropagation(); openImageLightbox(currentPlayCard())" title="Click to enlarge picture"></div>
+              <div id="playFrontWord" class="card-word">apple</div>
+              <div id="playHintBox" class="hint-box"></div>
+            </div>
+            <div class="card-footer-tip">👆 Click card to flip for meaning • Press Space</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="card-top-row">
+              <span id="playBackBadge" class="card-badge">Word Meaning</span>
+            </div>
+            <div class="card-visual">
+              <div id="playBackWordTitle" style="font-size: 1.2rem; font-weight: 700; color: var(--text-muted);">apple</div>
+              <div id="playBackAnswer" class="card-answer-text">蘋果</div>
+              <div id="playBackSub" class="card-sub-text">Starts with Aa • Sweet fruit</div>
+            </div>
+            <div class="card-footer-tip">🔄 Click card to flip back</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="play-controls">
+        <button class="btn btn-secondary" onclick="prevCard()">⬅️ Previous</button>
+        <button class="btn btn-secondary" onclick="toggleHint()">💡 Hint</button>
+        <button class="btn btn-secondary" onclick="speakCurrentWord()">🔊 Pronounce</button>
+        <button class="btn btn-secondary" onclick="shuffleDeck()">🔀 Shuffle</button>
+        <button class="btn btn-primary" onclick="nextCard()">Next ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MATCHING MODE (PICTURE <-> ENGLISH WORD) ==================== -->
+  <section id="matchSection" class="view-section">
+    <div class="match-container">
+      <div class="progress-wrapper">
+        <div class="progress-header">
+          <span id="matchProgressLabel">Matched 0 of 6 pairs</span>
+          <span id="matchPercentLabel">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="matchProgressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="match-header-card">
+        <div class="match-stats">
+          <span id="matchScopeBadge" class="card-badge">All Cards</span>
+          <span class="score-pill">Moves: <span id="matchMovesText">0</span></span>
+          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Match each picture with its English word!</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="startMatchGame()">🔄 New Round</button>
+      </div>
+
+      <div id="matchGrid" class="match-grid"></div>
+
+      <div id="matchCompleteBanner" class="match-complete-banner">
+        <div style="font-size: 2.5rem;">🎉</div>
+        <h2 style="margin-bottom: 0.35rem;">All Pairs Matched!</h2>
+        <p id="matchSummaryText" style="color: var(--text-muted); margin-bottom: 1.25rem;"></p>
+        <button class="btn btn-primary" onclick="startMatchGame()">🧩 Play Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== QUIZ MODE (PICTURE -> ENGLISH WORD) ==================== -->
+  <section id="quizSection" class="view-section">
+    <div class="quiz-container">
+      <div class="progress-wrapper">
+        <div class="progress-header">
+          <span id="quizProgressLabel">Question 1 of 10</span>
+          <span id="quizPercentLabel">10%</span>
+        </div>
+        <div class="progress-track">
+          <div id="quizProgressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="quizActiveCard" class="quiz-card">
+        <div class="quiz-top-meta">
+          <span id="quizScopeBadge" class="card-badge">All Cards</span>
+          <span class="score-pill">Score: <span id="quizScoreText">0</span></span>
+        </div>
+
+        <div class="quiz-prompt-area">
+          <div id="quizImgBox" class="card-svg-box" onclick="openImageLightbox(quizQuestions[quizIndex], true)"></div>
+          <div id="quizQuestionText" class="quiz-question-title">Look at the picture. Which English word is this?</div>
+        </div>
+
+        <div id="quizOptionsGrid" class="quiz-options"></div>
+
+        <div id="quizFeedbackBox" class="quiz-feedback">
+          <span id="quizFeedbackText"></span>
+          <button class="btn btn-primary btn-sm" onclick="nextQuizQuestion()">Next ➡️</button>
+        </div>
+      </div>
+
+      <div id="quizSummaryCard" class="quiz-card quiz-summary" style="display:none;">
+        <div style="font-size: 3rem;">🌟</div>
+        <h2>Quiz Completed!</h2>
+        <p style="color: var(--text-muted);">Great job practicing your LKG English vocabulary!</p>
+        <div id="quizFinalScore" class="quiz-summary-score">8 / 10</div>
+        <p id="quizFinalMessage" style="margin-bottom: 1.5rem; font-weight: 600;"></p>
+        <button class="btn btn-primary" onclick="startQuiz()">🔄 Play Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== EDIT MODE ==================== -->
+  <section id="editSection" class="view-section">
+    <div class="edit-toolbar">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search word, meaning, or rime..." oninput="renderEditGrid()">
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="resetDefaultDeck()">↺ Reset Default Deck</button>
+        <button class="btn btn-primary" onclick="openEditModal()">➕ Add Flashcard</button>
+      </div>
+    </div>
+    <div id="cardsGrid" class="cards-grid"></div>
+  </section>
+</main>
+
+<!-- ==================== EDIT / CREATE MODAL ==================== -->
+<div id="editModal" class="modal-overlay" onclick="if(event.target===this) closeEditModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="editModalTitle">Add Flashcard</h2>
+      <button class="close-modal" onclick="closeEditModal()">&times;</button>
+    </div>
+    <form id="cardForm" onsubmit="saveFlashcard(event)">
+      <input type="hidden" id="editCardId">
+      <div class="form-group">
+        <label for="inputCategory">Category *</label>
+        <select id="inputCategory" class="form-control" onchange="toggleRhymeInput()">
+          <option value="vocab">Vocabulary</option>
+          <option value="phonics">Phonics Rimes</option>
+          <option value="colour">Colours</option>
+          <option value="opposite">Opposites</option>
+        </select>
+      </div>
+      <div class="form-group" id="rhymeGroup" style="display:none;">
+        <label for="inputRhyme">Phonics Rime Group</label>
+        <select id="inputRhyme" class="form-control">
+          <option value="-an">-an (fan, man, pan, van)</option>
+          <option value="-at">-at (cat, fat, mat, bat)</option>
+          <option value="-en">-en (pen, men, ten, hen)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="inputQuestion">English Word / Concept *</label>
+        <input type="text" id="inputQuestion" class="form-control" placeholder="e.g., apple or tall / short" required>
+      </div>
+      <div class="form-group">
+        <label for="inputAnswer">Study Card Meaning (Shown on flip side only) *</label>
+        <input type="text" id="inputAnswer" class="form-control" placeholder="e.g., 蘋果" required>
+      </div>
+      <div class="form-group">
+        <label for="inputHint">English Hint</label>
+        <input type="text" id="inputHint" class="form-control" placeholder="e.g., Starts with Aa • Sweet fruit">
+      </div>
+      <div class="form-group">
+        <label for="inputImageUrl">Optional Image URL (leave blank for built-in cartoon)</label>
+        <input type="url" id="inputImageUrl" class="form-control" placeholder="https://example.com/image.png">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Card</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== IMAGE LIGHTBOX MODAL ==================== -->
+<div id="imageModal" class="modal-overlay" onclick="if(event.target===this) closeImageModal()">
+  <div class="modal-box image-modal-content">
+    <div class="modal-header">
+      <h2 id="imageModalTitle">Picture</h2>
+      <button class="close-modal" onclick="closeImageModal()">&times;</button>
+    </div>
+    <div id="imageModalPreview" class="image-modal-preview"></div>
+    <p id="imageModalCaption" style="color: var(--text-muted); margin-bottom: 1.25rem;"></p>
+    <button class="btn btn-primary" onclick="closeImageModal()">Close</button>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+const CARTOON_SVGS = {
+  apple: `<svg viewBox="0 0 120 120"><path d="M60 32 C60 18 74 14 78 14" stroke="#78350F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 24 C74 14 88 20 82 30 C74 34 64 28 62 24Z" fill="#22C55E"/><path d="M60 36 C42 28 24 42 26 68 C28 92 46 104 60 98 C74 104 92 92 94 68 C96 42 78 28 60 36Z" fill="#EF4444"/><ellipse cx="42" cy="54" rx="5" ry="10" transform="rotate(-20 42 54)" fill="#FCA5A5" opacity="0.7"/><circle cx="50" cy="66" r="3" fill="#1E293B"/><circle cx="70" cy="66" r="3" fill="#1E293B"/><path d="M55 73 Q60 78 65 73" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+  arm: `<svg viewBox="0 0 120 120"><path d="M25 82 L55 82 Q75 82 82 62 L90 36 Q93 26 84 24 Q76 22 73 32 L66 56 L30 56 C20 56 16 64 16 70 C16 78 20 82 25 82Z" fill="#FDBA74" stroke="#EA580C" stroke-width="2.5"/><path d="M52 56 Q62 44 72 56" fill="#FDBA74" stroke="#EA580C" stroke-width="2.5"/><rect x="70" y="38" width="16" height="6" rx="3" transform="rotate(16 70 38)" fill="#0066CC"/></svg>`,
+  book: `<svg viewBox="0 0 120 120"><rect x="26" y="20" width="68" height="80" rx="8" fill="#0066CC"/><rect x="34" y="20" width="56" height="80" rx="4" fill="#3B82F6"/><rect x="34" y="88" width="56" height="10" rx="3" fill="#F8FAFC"/><polygon points="62,38 66,48 76,48 68,54 71,64 62,58 53,64 56,54 48,48 58,48" fill="#FACC15"/></svg>`,
+  ball: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="42" fill="#FACC15" stroke="#EAB308" stroke-width="2"/><path d="M24 38 Q60 55 96 38" stroke="#EF4444" stroke-width="10" fill="none"/><path d="M24 82 Q60 65 96 82" stroke="#0066CC" stroke-width="10" fill="none"/><circle cx="60" cy="60" r="42" fill="none" stroke="#1E293B" stroke-width="2.5"/></svg>`,
+  car: `<svg viewBox="0 0 120 120"><path d="M28 64 L38 40 L82 40 L92 64 Z" fill="#EF4444"/><rect x="18" y="60" width="84" height="24" rx="10" fill="#DC2626"/><rect x="42" y="45" width="36" height="15" rx="4" fill="#BAE6FD"/><circle cx="36" cy="86" r="11" fill="#1E293B"/><circle cx="36" cy="86" r="5" fill="#CBD5E1"/><circle cx="84" cy="86" r="11" fill="#1E293B"/><circle cx="84" cy="86" r="5" fill="#CBD5E1"/><circle cx="96" cy="70" r="4" fill="#FEF08A"/></svg>`,
+  cat: `<svg viewBox="0 0 120 120"><polygon points="30,52 34,22 54,40" fill="#FB923C"/><polygon points="90,52 86,22 66,40" fill="#FB923C"/><circle cx="60" cy="66" r="32" fill="#FDBA74"/><circle cx="48" cy="62" r="4" fill="#1E293B"/><circle cx="72" cy="62" r="4" fill="#1E293B"/><polygon points="56,70 64,70 60,75" fill="#F43F5E"/><path d="M52 78 Q60 84 68 78" stroke="#1E293B" stroke-width="2.5" fill="none"/><line x1="22" y1="66" x2="40" y2="68" stroke="#1E293B" stroke-width="2"/><line x1="80" y1="68" x2="98" y2="66" stroke="#1E293B" stroke-width="2"/></svg>`,
+  dog: `<svg viewBox="0 0 120 120"><ellipse cx="28" cy="64" rx="11" ry="24" transform="rotate(15 28 64)" fill="#78350F"/><ellipse cx="92" cy="64" rx="11" ry="24" transform="rotate(-15 92 64)" fill="#78350F"/><circle cx="60" cy="62" r="30" fill="#D97706"/><circle cx="49" cy="56" r="4" fill="#1E293B"/><circle cx="71" cy="56" r="4" fill="#1E293B"/><ellipse cx="60" cy="67" rx="6" ry="4.5" fill="#1E293B"/><path d="M55 75 Q60 86 65 75" fill="#FB7185"/></svg>`,
+  door: `<svg viewBox="0 0 120 120"><rect x="34" y="18" width="52" height="84" rx="4" fill="#0284C7" stroke="#0369A1" stroke-width="3"/><rect x="42" y="26" width="36" height="28" rx="2" fill="#38BDF8"/><rect x="42" y="62" width="36" height="30" rx="2" fill="#38BDF8"/><circle cx="77" cy="60" r="4.5" fill="#FACC15"/></svg>`,
+  egg: `<svg viewBox="0 0 120 120"><path d="M60 22 C40 22 30 52 30 72 C30 90 43 100 60 100 C77 100 90 90 90 72 C90 52 80 22 60 22Z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/><path d="M44 58 L52 64 L60 56 L68 65 L76 58" stroke="#D97706" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+  eye: `<svg viewBox="0 0 120 120"><path d="M18 60 Q60 24 102 60 Q60 96 18 60Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/><circle cx="60" cy="60" r="18" fill="#0066CC"/><circle cx="60" cy="60" r="9" fill="#1E293B"/><circle cx="66" cy="53" r="4" fill="#FFFFFF"/></svg>`,
+  fan: `<svg viewBox="0 0 120 120"><rect x="40" y="92" width="40" height="10" rx="5" fill="#64748B"/><rect x="56" y="72" width="8" height="20" fill="#94A3B8"/><circle cx="60" cy="48" r="30" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/><ellipse cx="60" cy="34" rx="6" ry="12" fill="#38BDF8"/><ellipse cx="48" cy="56" rx="12" ry="6" transform="rotate(-30 48 56)" fill="#38BDF8"/><ellipse cx="72" cy="56" rx="12" ry="6" transform="rotate(30 72 56)" fill="#38BDF8"/><circle cx="60" cy="48" r="6" fill="#0066CC"/></svg>`,
+  fish: `<svg viewBox="0 0 120 120"><polygon points="84,60 106,40 106,80" fill="#F97316"/><ellipse cx="54" cy="60" rx="34" ry="22" fill="#FACC15"/><circle cx="36" cy="55" r="4" fill="#1E293B"/><path d="M52 46 Q60 60 52 74" stroke="#F97316" stroke-width="3" fill="none"/><circle cx="16" cy="44" r="3.5" fill="#38BDF8"/><circle cx="22" cy="34" r="2.5" fill="#38BDF8"/></svg>`,
+  girl: `<svg viewBox="0 0 120 120"><circle cx="30" cy="54" r="12" fill="#78350F"/><circle cx="90" cy="54" r="12" fill="#78350F"/><circle cx="60" cy="60" r="28" fill="#FDE68A"/><path d="M32 56 Q60 32 88 56 Q84 30 60 30 Q36 30 32 56Z" fill="#78350F"/><circle cx="50" cy="60" r="3.5" fill="#1E293B"/><circle cx="70" cy="60" r="3.5" fill="#1E293B"/><path d="M53 70 Q60 77 67 70" stroke="#EF4444" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+  glass: `<svg viewBox="0 0 120 120"><polygon points="36,24 84,24 76,96 44,96" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/><polygon points="40,52 80,52 76,94 44,94" fill="#38BDF8" opacity="0.75"/></svg>`,
+  hat: `<svg viewBox="0 0 120 120"><path d="M36 66 L42 36 Q60 28 78 36 L84 66 Z" fill="#F59E0B"/><rect x="38" y="58" width="44" height="8" fill="#EF4444"/><ellipse cx="60" cy="68" rx="44" ry="12" fill="#FBBF24"/></svg>`,
+  hand: `<svg viewBox="0 0 120 120"><rect x="40" y="54" width="40" height="38" rx="14" fill="#FDBA74"/><rect x="41" y="26" width="8" height="32" rx="4" fill="#FDBA74"/><rect x="52" y="20" width="8" height="36" rx="4" fill="#FDBA74"/><rect x="63" y="23" width="8" height="34" rx="4" fill="#FDBA74"/><rect x="74" y="30" width="7" height="28" rx="3.5" fill="#FDBA74"/><rect x="27" y="56" width="18" height="8" rx="4" transform="rotate(-35 27 56)" fill="#FDBA74"/></svg>`,
+  ink: `<svg viewBox="0 0 120 120"><rect x="46" y="24" width="28" height="14" rx="3" fill="#334155"/><rect x="34" y="38" width="52" height="58" rx="12" fill="#1E293B"/><rect x="42" y="54" width="36" height="24" rx="4" fill="#E0F2FE"/><circle cx="88" cy="88" r="8" fill="#0066CC"/></svg>`,
+  ice: `<svg viewBox="0 0 120 120"><rect x="26" y="42" width="42" height="42" rx="8" fill="#BAE6FD" stroke="#0284C7" stroke-width="2.5"/><rect x="54" y="30" width="40" height="40" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" opacity="0.9"/><line x1="62" y1="38" x2="72" y2="38" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>`,
+  jug: `<svg viewBox="0 0 120 120"><path d="M78 44 Q98 44 98 62 Q98 78 78 78" stroke="#0066CC" stroke-width="7" fill="none"/><path d="M36 30 L78 30 L82 94 L38 94 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/><polygon points="36,30 26,36 37,44" fill="#38BDF8"/></svg>`,
+  jelly: `<svg viewBox="0 0 120 120"><path d="M34 82 L42 42 Q60 34 78 42 L86 82 Z" fill="#F43F5E"/><ellipse cx="60" cy="84" rx="38" ry="9" fill="#E2E8F0"/><circle cx="52" cy="54" r="3" fill="#FFFFFF" opacity="0.8"/></svg>`,
+  key: `<svg viewBox="0 0 120 120"><circle cx="42" cy="60" r="18" fill="none" stroke="#F59E0B" stroke-width="8"/><line x1="60" y1="60" x2="98" y2="60" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/><line x1="82" y1="60" x2="82" y2="74" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/><line x1="94" y1="60" x2="94" y2="74" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/></svg>`,
+  knife: `<svg viewBox="0 0 120 120"><path d="M56 56 L96 24 Q102 38 86 56 L58 64 Z" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/><rect x="24" y="68" width="38" height="12" rx="5" transform="rotate(-35 24 68)" fill="#92400E"/></svg>`,
+  lamp: `<svg viewBox="0 0 120 120"><polygon points="38,26 82,26 94,58 26,58" fill="#FACC15" stroke="#EAB308" stroke-width="2.5"/><rect x="56" y="58" width="8" height="30" fill="#16A34A"/><ellipse cx="60" cy="90" rx="22" ry="7" fill="#15803D"/></svg>`,
+  leg: `<svg viewBox="0 0 120 120"><rect x="48" y="22" width="18" height="58" rx="8" fill="#FDBA74"/><rect x="48" y="64" width="18" height="16" fill="#FFFFFF"/><path d="M46 78 L78 78 Q88 78 88 88 L88 94 L46 94 Z" fill="#0066CC"/></svg>`,
+  man: `<svg viewBox="0 0 120 120"><circle cx="60" cy="54" r="26" fill="#FDE68A"/><path d="M34 48 Q60 24 86 48 Q84 26 60 26 Q36 26 34 48Z" fill="#1E293B"/><rect x="42" y="48" width="14" height="10" rx="2" fill="none" stroke="#1E293B" stroke-width="2.5"/><rect x="64" y="48" width="14" height="10" rx="2" fill="none" stroke="#1E293B" stroke-width="2.5"/><line x1="56" y1="53" x2="64" y2="53" stroke="#1E293B" stroke-width="2.5"/><path d="M52 66 Q60 72 68 66" stroke="#1E293B" stroke-width="2.5" fill="none"/><path d="M34 98 Q60 80 86 98" fill="#0066CC"/></svg>`,
+  moon: `<svg viewBox="0 0 120 120"><path d="M72 24 A36 36 0 1 0 94 84 A28 28 0 1 1 72 24Z" fill="#FACC15"/><polygon points="84,34 86,40 92,40 87,44 89,50 84,46 79,50 81,44 76,40 82,40" fill="#FDE047"/></svg>`,
+  nose: `<svg viewBox="0 0 120 120"><path d="M60 28 L52 72 Q60 82 72 74 Q76 68 68 64" stroke="#EA580C" stroke-width="5" fill="#FDBA74" stroke-linecap="round"/><circle cx="56" cy="73" r="2.5" fill="#9A3412"/><circle cx="66" cy="73" r="2.5" fill="#9A3412"/></svg>`,
+  nine: `<svg viewBox="0 0 120 120"><rect x="24" y="20" width="72" height="80" rx="16" fill="#EFF6FF" stroke="#0066CC" stroke-width="3"/><text x="60" y="82" font-size="64" font-weight="800" text-anchor="middle" fill="#0066CC">9</text></svg>`,
+  one: `<svg viewBox="0 0 120 120"><rect x="24" y="20" width="72" height="80" rx="16" fill="#F0FDF4" stroke="#16A34A" stroke-width="3"/><text x="60" y="82" font-size="64" font-weight="800" text-anchor="middle" fill="#16A34A">1</text></svg>`,
+  orange: `<svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="34" fill="#F97316"/><path d="M60 30 Q72 18 82 26 Q70 36 60 30Z" fill="#22C55E"/><circle cx="48" cy="56" r="2" fill="#C2410C"/><circle cx="70" cy="72" r="2" fill="#C2410C"/><circle cx="54" cy="76" r="2" fill="#C2410C"/></svg>`,
+  pen: `<svg viewBox="0 0 120 120"><rect x="52" y="24" width="16" height="62" rx="4" transform="rotate(35 60 60)" fill="#0066CC"/><polygon points="34,88 44,76 48,82" fill="#1E293B"/></svg>`,
+  pencil: `<svg viewBox="0 0 120 120"><rect x="52" y="26" width="16" height="58" transform="rotate(35 60 60)" fill="#FACC15"/><rect x="70" y="26" width="16" height="12" rx="2" transform="rotate(35 78 32)" fill="#FB7185"/><polygon points="32,90 42,74 50,82" fill="#FDE68A"/><polygon points="32,90 36,83 39,86" fill="#1E293B"/></svg>`,
+  tram: `<svg viewBox="0 0 120 120"><line x1="20" y1="16" x2="100" y2="16" stroke="#64748B" stroke-width="3"/><polyline points="52,28 60,16 68,28" fill="none" stroke="#1E293B" stroke-width="2.5"/><rect x="34" y="28" width="52" height="66" rx="8" fill="#15803D"/><rect x="40" y="34" width="40" height="18" rx="3" fill="#BAE6FD"/><rect x="40" y="60" width="40" height="18" rx="3" fill="#BAE6FD"/><circle cx="60" cy="86" r="4" fill="#FACC15"/></svg>`,
+  tree: `<svg viewBox="0 0 120 120"><rect x="50" y="66" width="20" height="34" rx="3" fill="#92400E"/><circle cx="60" cy="46" r="26" fill="#22C55E"/><circle cx="42" cy="56" r="18" fill="#16A34A"/><circle cx="78" cy="56" r="18" fill="#16A34A"/></svg>`,
+  ship: `<svg viewBox="0 0 120 120"><rect x="46" y="32" width="10" height="18" fill="#EF4444"/><rect x="64" y="32" width="10" height="18" fill="#EF4444"/><rect x="36" y="48" width="48" height="16" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/><polygon points="22,64 98,64 86,86 34,86" fill="#0066CC"/><path d="M18 90 Q34 84 50 90 T82 90 T106 90" stroke="#38BDF8" stroke-width="4" fill="none"/></svg>`,
+  shoe: `<svg viewBox="0 0 120 120"><path d="M26 48 L48 48 L64 64 L92 68 Q98 70 98 82 L26 82 Z" fill="#EF4444"/><rect x="24" y="80" width="76" height="8" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/><line x1="52" y1="54" x2="58" y2="50" stroke="#FFFFFF" stroke-width="3"/><line x1="58" y1="60" x2="64" y2="56" stroke="#FFFFFF" stroke-width="3"/></svg>`,
+  umbrella: `<svg viewBox="0 0 120 120"><path d="M22 58 A38 36 0 0 1 98 58 Q85 52 73 58 Q60 52 47 58 Q35 52 22 58Z" fill="#8B5CF6"/><path d="M60 56 L60 88 Q60 96 52 96 Q46 96 46 90" stroke="#78350F" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>`,
+  pan: `<svg viewBox="0 0 120 120"><circle cx="50" cy="60" r="32" fill="#334155"/><circle cx="50" cy="60" r="24" fill="#64748B"/><rect x="80" y="55" width="32" height="10" rx="5" fill="#92400E"/></svg>`,
+  van: `<svg viewBox="0 0 120 120"><rect x="18" y="38" width="84" height="44" rx="10" fill="#8B5CF6"/><rect x="66" y="45" width="28" height="18" rx="4" fill="#BAE6FD"/><rect x="28" y="45" width="30" height="18" rx="4" fill="#BAE6FD"/><circle cx="38" cy="84" r="10" fill="#1E293B"/><circle cx="82" cy="84" r="10" fill="#1E293B"/></svg>`,
+  fat: `<svg viewBox="0 0 120 120"><circle cx="60" cy="34" r="15" fill="#FDE68A"/><path d="M45 31 Q60 16 75 31 Q72 19 60 19 Q48 19 45 31Z" fill="#78350F"/><circle cx="55" cy="34" r="2.2" fill="#1E293B"/><circle cx="65" cy="34" r="2.2" fill="#1E293B"/><path d="M55 41 Q60 45 65 41" stroke="#EF4444" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="74" rx="30" ry="26" fill="#FB923C"/></svg>`,
+  mat: `<svg viewBox="0 0 120 120"><rect x="18" y="34" width="84" height="52" rx="10" fill="#F59E0B" stroke="#D97706" stroke-width="3"/><rect x="28" y="44" width="64" height="32" rx="6" fill="#FEF3C7"/></svg>`,
+  bat: `<svg viewBox="0 0 120 120"><path d="M14 54 Q32 34 46 52 Q60 36 74 52 Q88 34 106 54 Q90 66 74 62 Q60 76 46 62 Q30 66 14 54Z" fill="#334155"/><circle cx="55" cy="54" r="2.5" fill="#FACC15"/><circle cx="65" cy="54" r="2.5" fill="#FACC15"/></svg>`,
+  men: `<svg viewBox="0 0 120 120"><circle cx="42" cy="48" r="18" fill="#FDE68A"/><path d="M24 44 Q42 26 60 44Z" fill="#1E293B"/><path d="M22 92 Q42 72 62 92" fill="#0066CC"/><circle cx="78" cy="48" r="18" fill="#FDBA74"/><path d="M60 44 Q78 26 96 44Z" fill="#78350F"/><path d="M58 92 Q78 72 98 92" fill="#16A34A"/></svg>`,
+  ten: `<svg viewBox="0 0 120 120"><rect x="18" y="22" width="84" height="76" rx="16" fill="#EFF6FF" stroke="#0066CC" stroke-width="3"/><text x="60" y="78" font-size="54" font-weight="800" text-anchor="middle" fill="#0066CC">10</text></svg>`,
+  hen: `<svg viewBox="0 0 120 120"><ellipse cx="62" cy="68" rx="28" ry="22" fill="#F59E0B"/><circle cx="44" cy="46" r="15" fill="#FBBF24"/><polygon points="24,46 32,42 32,50" fill="#EF4444"/><path d="M40 30 Q44 22 48 30 Q52 24 54 32" fill="#EF4444"/><circle cx="40" cy="44" r="2.5" fill="#1E293B"/></svg>`,
+
+  // Colours
+  red: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#EF4444"/><circle cx="46" cy="46" r="8" fill="#FCA5A5" opacity="0.6"/></svg>`,
+  yellow: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#FACC15"/><circle cx="46" cy="46" r="8" fill="#FEF08A" opacity="0.8"/></svg>`,
+  blue: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#0066CC"/><circle cx="46" cy="46" r="8" fill="#93C5FD" opacity="0.7"/></svg>`,
+  green: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#22C55E"/><circle cx="46" cy="46" r="8" fill="#86EFAC" opacity="0.7"/></svg>`,
+  brown: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#78350F"/><circle cx="46" cy="46" r="8" fill="#D97706" opacity="0.5"/></svg>`,
+  black: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#1E293B"/><circle cx="46" cy="46" r="7" fill="#64748B" opacity="0.5"/></svg>`,
+  white: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/><circle cx="46" cy="46" r="7" fill="#F1F5F9"/></svg>`,
+  pink: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#F472B6"/><circle cx="46" cy="46" r="8" fill="#FBCFE8" opacity="0.75"/></svg>`,
+  purple: `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#8B5CF6"/><circle cx="46" cy="46" r="8" fill="#DDD6FE" opacity="0.7"/></svg>`,
+
+  // Opposites using Kids & Grandma illustrations
+  "old / young": `<svg viewBox="0 0 120 120">
+    <circle cx="36" cy="44" r="18" fill="#E2E8F0"/>
+    <circle cx="36" cy="48" r="14" fill="#FDE68A"/>
+    <circle cx="31" cy="47" r="4.5" fill="none" stroke="#334155" stroke-width="1.6"/>
+    <circle cx="41" cy="47" r="4.5" fill="none" stroke="#334155" stroke-width="1.6"/>
+    <line x1="35.5" y1="47" x2="36.5" y2="47" stroke="#334155" stroke-width="1.6"/>
+    <path d="M32 53 Q36 56 40 53" stroke="#334155" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M20 96 Q36 66 52 96 Z" fill="#A855F7"/>
+    <circle cx="84" cy="54" r="13" fill="#FDE68A"/>
+    <path d="M71 50 Q84 36 97 50 Q94 38 84 38 Q74 38 71 50Z" fill="#78350F"/>
+    <circle cx="80" cy="54" r="2.2" fill="#1E293B"/>
+    <circle cx="88" cy="54" r="2.2" fill="#1E293B"/>
+    <path d="M80 60 Q84 64 88 60" stroke="#EF4444" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M70 96 Q84 70 98 96 Z" fill="#38BDF8"/>
+  </svg>`,
+
+  "hot / cold": `<svg viewBox="0 0 120 120">
+    <circle cx="34" cy="52" r="14" fill="#FDBA74"/>
+    <path d="M20 48 Q34 34 48 48 Q45 36 34 36 Q23 36 20 48Z" fill="#78350F"/>
+    <circle cx="29" cy="52" r="2.2" fill="#1E293B"/>
+    <circle cx="39" cy="52" r="2.2" fill="#1E293B"/>
+    <path d="M30 59 Q34 62 38 59" stroke="#1E293B" stroke-width="2" fill="none"/>
+    <path d="M51 44 Q54 50 51 54 Q48 50 51 44Z" fill="#38BDF8"/>
+    <path d="M18 96 Q34 68 50 96 Z" fill="#EF4444"/>
+    <circle cx="86" cy="52" r="14" fill="#FDE68A"/>
+    <path d="M72 48 Q86 30 100 48 Z" fill="#0066CC"/>
+    <circle cx="86" cy="34" r="4.5" fill="#38BDF8"/>
+    <circle cx="81" cy="53" r="2.2" fill="#1E293B"/>
+    <circle cx="91" cy="53" r="2.2" fill="#1E293B"/>
+    <path d="M82 60 Q86 58 90 60" stroke="#0284C7" stroke-width="2" fill="none"/>
+    <rect x="73" y="66" width="26" height="7" rx="3.5" fill="#FACC15"/>
+    <path d="M70 96 Q86 72 102 96 Z" fill="#0284C7"/>
+  </svg>`,
+
+  "fat / thin": `<svg viewBox="0 0 120 120">
+    <circle cx="38" cy="40" r="13" fill="#FDE68A"/>
+    <path d="M25 37 Q38 24 51 37 Q48 26 38 26 Q28 26 25 37Z" fill="#78350F"/>
+    <circle cx="34" cy="40" r="2.2" fill="#1E293B"/>
+    <circle cx="42" cy="40" r="2.2" fill="#1E293B"/>
+    <path d="M34 46 Q38 50 42 46" stroke="#EF4444" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="38" cy="75" rx="22" ry="22" fill="#FB923C"/>
+    <circle cx="86" cy="40" r="12" fill="#FDE68A"/>
+    <path d="M74 37 Q86 25 98 37 Q95 27 86 27 Q77 27 74 37Z" fill="#78350F"/>
+    <circle cx="82" cy="40" r="2" fill="#1E293B"/>
+    <circle cx="90" cy="40" r="2" fill="#1E293B"/>
+    <path d="M82 46 Q86 49 90 46" stroke="#EF4444" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <rect x="78" y="54" width="16" height="42" rx="7" fill="#22C55E"/>
+  </svg>`,
+
+  "fast / slow": `<svg viewBox="0 0 120 120">
+    <line x1="10" y1="48" x2="22" y2="48" stroke="#0066CC" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="8" y1="60" x2="22" y2="60" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="38" cy="42" r="11" fill="#FDE68A"/>
+    <circle cx="41" cy="41" r="2" fill="#1E293B"/>
+    <path d="M30 56 L46 56 L52 74 L28 74 Z" fill="#EF4444"/>
+    <path d="M32 74 L22 92" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+    <path d="M44 74 L56 88" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="86" cy="42" r="12" fill="#E2E8F0"/>
+    <circle cx="86" cy="45" r="10" fill="#FDE68A"/>
+    <circle cx="83" cy="44" r="1.8" fill="#1E293B"/>
+    <circle cx="89" cy="44" r="1.8" fill="#1E293B"/>
+    <path d="M76 94 L86 56 L96 94 Z" fill="#8B5CF6"/>
+    <line x1="99" y1="62" x2="103" y2="95" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+
+  "tall / short": `<svg viewBox="0 0 120 120">
+    <circle cx="38" cy="28" r="11" fill="#FDE68A"/>
+    <path d="M27 25 Q38 14 49 25 Q46 16 38 16 Q30 16 27 25Z" fill="#78350F"/>
+    <circle cx="34" cy="28" r="2" fill="#1E293B"/>
+    <circle cx="42" cy="28" r="2" fill="#1E293B"/>
+    <path d="M35 33 Q38 36 41 33" stroke="#EF4444" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <rect x="28" y="41" width="20" height="56" rx="7" fill="#0066CC"/>
+    <circle cx="84" cy="58" r="11" fill="#FDE68A"/>
+    <path d="M73 55 Q84 44 95 55 Q92 46 84 46 Q76 46 73 55Z" fill="#78350F"/>
+    <circle cx="80" cy="58" r="2" fill="#1E293B"/>
+    <circle cx="88" cy="58" r="2" fill="#1E293B"/>
+    <path d="M81 63 Q84 66 87 63" stroke="#EF4444" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <rect x="74" y="71" width="20" height="26" rx="7" fill="#F59E0B"/>
+  </svg>`,
+
+  "long / short": `<svg viewBox="0 0 120 120"><rect x="16" y="36" width="88" height="16" rx="8" fill="#F59E0B"/><rect x="16" y="68" width="42" height="16" rx="8" fill="#FDE047"/></svg>`,
+  "thick / thin": `<svg viewBox="0 0 120 120"><rect x="22" y="24" width="32" height="72" rx="6" fill="#16A34A"/><rect x="74" y="24" width="10" height="72" rx="4" fill="#86EFAC"/></svg>`,
+  "big / small": `<svg viewBox="0 0 120 120"><circle cx="46" cy="62" r="28" fill="#EF4444"/><circle cx="88" cy="74" r="12" fill="#FCA5A5"/></svg>`,
+  "in / out": `<svg viewBox="0 0 120 120"><rect x="20" y="42" width="44" height="44" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/><circle cx="42" cy="64" r="10" fill="#F59E0B"/><circle cx="88" cy="64" r="12" fill="#0066CC"/></svg>`,
+  "empty / full": `<svg viewBox="0 0 120 120"><rect x="22" y="32" width="28" height="56" rx="4" fill="#F8FAFC" stroke="#64748B" stroke-width="2.5"/><rect x="68" y="32" width="28" height="56" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/><rect x="69" y="44" width="26" height="43" fill="#38BDF8"/></svg>`
+};
+
+const DEFAULT_CARDS = [
+  { id: 1, category: "vocab", rhyme: "", question: "apple", answer: "蘋果", hint: "Starts with Aa • Sweet fruit" },
+  { id: 2, category: "vocab", rhyme: "", question: "arm", answer: "手臂", hint: "Starts with Aa • Body part" },
+  { id: 3, category: "vocab", rhyme: "", question: "book", answer: "書本", hint: "Starts with Bb • Read stories" },
+  { id: 4, category: "vocab", rhyme: "", question: "ball", answer: "球／波波", hint: "Starts with Bb • Round & bouncy" },
+  { id: 5, category: "vocab", rhyme: "", question: "car", answer: "汽車", hint: "Starts with Cc • Four wheels" },
+  { id: 6, category: "vocab", rhyme: "-at", question: "cat", answer: "貓", hint: "Phonics -at • Says 'Meow!'" },
+  { id: 7, category: "vocab", rhyme: "", question: "dog", answer: "狗", hint: "Starts with Dd • Says 'Woof!'" },
+  { id: 8, category: "vocab", rhyme: "", question: "door", answer: "門", hint: "Starts with Dd • Open & close" },
+  { id: 9, category: "vocab", rhyme: "", question: "egg", answer: "蛋", hint: "Starts with Ee • Oval food" },
+  { id: 10, category: "vocab", rhyme: "", question: "eye", answer: "眼睛", hint: "Starts with Ee • Used for seeing" },
+  { id: 11, category: "vocab", rhyme: "-an", question: "fan", answer: "風扇", hint: "Phonics -an • Blows cool air" },
+  { id: 12, category: "vocab", rhyme: "", question: "fish", answer: "魚", hint: "Starts with Ff • Swims in water" },
+  { id: 13, category: "vocab", rhyme: "", question: "girl", answer: "女孩", hint: "Starts with Gg • Young female" },
+  { id: 14, category: "vocab", rhyme: "", question: "glass", answer: "玻璃杯", hint: "Starts with Gg • Drink water" },
+  { id: 15, category: "vocab", rhyme: "-at", question: "hat", answer: "帽子", hint: "Phonics -at • Worn on head" },
+  { id: 16, category: "vocab", rhyme: "", question: "hand", answer: "手", hint: "Starts with Hh • Five fingers" },
+  { id: 17, category: "vocab", rhyme: "", question: "ink", answer: "墨水", hint: "Starts with Ii • Inside a pen" },
+  { id: 18, category: "vocab", rhyme: "", question: "ice", answer: "冰塊", hint: "Starts with Ii • Frozen & cold" },
+  { id: 19, category: "vocab", rhyme: "", question: "jug", answer: "水壺", hint: "Starts with Jj • Pour drinks" },
+  { id: 20, category: "vocab", rhyme: "", question: "jelly", answer: "啫喱／果凍", hint: "Starts with Jj • Sweet & wobbly" },
+  { id: 21, category: "vocab", rhyme: "", question: "key", answer: "鎖匙", hint: "Starts with Kk • Unlocks doors" },
+  { id: 22, category: "vocab", rhyme: "", question: "knife", answer: "刀", hint: "Starts with Kk • Cuts food" },
+  { id: 23, category: "vocab", rhyme: "", question: "lamp", answer: "檯燈", hint: "Starts with Ll • Desk light" },
+  { id: 24, category: "vocab", rhyme: "", question: "leg", answer: "腿", hint: "Starts with Ll • Walk & run" },
+  { id: 25, category: "vocab", rhyme: "-an", question: "man", answer: "男人／叔叔", hint: "Phonics -an • Adult male" },
+  { id: 26, category: "vocab", rhyme: "", question: "moon", answer: "月亮", hint: "Starts with Mm • Night sky" },
+  { id: 27, category: "vocab", rhyme: "", question: "nose", answer: "鼻子", hint: "Starts with Nn • Smelling" },
+  { id: 28, category: "vocab", rhyme: "", question: "nine", answer: "九 (9)", hint: "Starts with Nn • Number 9" },
+  { id: 29, category: "vocab", rhyme: "", question: "one", answer: "一 (1)", hint: "Starts with Oo • Number 1" },
+  { id: 30, category: "vocab", rhyme: "", question: "orange", answer: "橙", hint: "Starts with Oo • Fruit & colour" },
+  { id: 31, category: "vocab", rhyme: "-en", question: "pen", answer: "原子筆", hint: "Phonics -en • Writes with ink" },
+  { id: 32, category: "vocab", rhyme: "", question: "pencil", answer: "鉛筆", hint: "Starts with Pp • Can erase" },
+  { id: 33, category: "vocab", rhyme: "", question: "tram", answer: "電車", hint: "Starts with Tt • Ding Ding" },
+  { id: 34, category: "vocab", rhyme: "", question: "tree", answer: "樹", hint: "Starts with Tt • Green leaves" },
+  { id: 35, category: "vocab", rhyme: "", question: "ship", answer: "輪船", hint: "Starts with Ss • Sails on sea" },
+  { id: 36, category: "vocab", rhyme: "", question: "shoe", answer: "鞋子", hint: "Starts with Ss • Worn on feet" },
+  { id: 37, category: "vocab", rhyme: "", question: "umbrella", answer: "雨傘", hint: "Starts with Uu • Rainy days" },
+
+  // Additional Phonics Rime cards (-an, -at, -en)
+  { id: 38, category: "phonics", rhyme: "-an", question: "pan", answer: "平底鍋", hint: "Phonics -an • Cooking pan" },
+  { id: 39, category: "phonics", rhyme: "-an", question: "van", answer: "客貨車／麵包車", hint: "Phonics -an • Vehicle" },
+  { id: 40, category: "phonics", rhyme: "-at", question: "fat", answer: "肥／胖", hint: "Phonics -at • Opposite of thin" },
+  { id: 41, category: "phonics", rhyme: "-at", question: "mat", answer: "地氈／墊", hint: "Phonics -at • Floor mat" },
+  { id: 42, category: "phonics", rhyme: "-at", question: "bat", answer: "蝙蝠／球拍", hint: "Phonics -at • Rhymes with cat" },
+  { id: 43, category: "phonics", rhyme: "-en", question: "men", answer: "男人們", hint: "Phonics -en • Plural of man" },
+  { id: 44, category: "phonics", rhyme: "-en", question: "ten", answer: "十 (10)", hint: "Phonics -en • Number 10" },
+  { id: 45, category: "phonics", rhyme: "-en", question: "hen", answer: "母雞", hint: "Phonics -en • Cluck cluck" },
+
+  // 10 Colours
+  { id: 46, category: "colour", rhyme: "", question: "red", answer: "紅色", hint: "Apple / strawberry colour" },
+  { id: 47, category: "colour", rhyme: "", question: "yellow", answer: "黃色", hint: "Banana / sun colour" },
+  { id: 48, category: "colour", rhyme: "", question: "blue", answer: "藍色", hint: "Sky / ocean colour" },
+  { id: 49, category: "colour", rhyme: "", question: "green", answer: "綠色", hint: "Tree / leaf colour" },
+  { id: 50, category: "colour", rhyme: "", question: "orange", answer: "橙色", hint: "Orange fruit colour" },
+  { id: 51, category: "colour", rhyme: "", question: "brown", answer: "啡色／棕色", hint: "Chocolate / tree trunk" },
+  { id: 52, category: "colour", rhyme: "", question: "black", answer: "黑色", hint: "Night sky / hair" },
+  { id: 53, category: "colour", rhyme: "", question: "white", answer: "白色", hint: "Cloud / milk colour" },
+  { id: 54, category: "colour", rhyme: "", question: "pink", answer: "粉紅色", hint: "Soft rose colour" },
+  { id: 55, category: "colour", rhyme: "", question: "purple", answer: "紫色", hint: "Grape / violet colour" },
+
+  // 10 Opposite Concepts
+  { id: 56, category: "opposite", rhyme: "", question: "tall / short", answer: "高／矮", hint: "Tall kid vs. short kid" },
+  { id: 57, category: "opposite", rhyme: "", question: "long / short", answer: "長／短", hint: "Long ruler vs. short pencil" },
+  { id: 58, category: "opposite", rhyme: "", question: "thick / thin", answer: "厚／薄", hint: "Thick book vs. thin paper" },
+  { id: 59, category: "opposite", rhyme: "", question: "big / small", answer: "大／小", hint: "Big ball vs. small marble" },
+  { id: 60, category: "opposite", rhyme: "", question: "in / out", answer: "入面／外面", hint: "Inside box vs. outside" },
+  { id: 61, category: "opposite", rhyme: "", question: "old / young", answer: "年老／年輕", hint: "Grandma vs. young kid" },
+  { id: 62, category: "opposite", rhyme: "", question: "hot / cold", answer: "熱／冷", hint: "Hot kid vs. cold kid" },
+  { id: 63, category: "opposite", rhyme: "", question: "empty / full", answer: "空／滿", hint: "Empty cup vs. full cup" },
+  { id: 64, category: "opposite", rhyme: "", question: "fast / slow", answer: "快／慢", hint: "Fast running kid vs. slow grandma" },
+  { id: 65, category: "opposite", rhyme: "", question: "fat / thin", answer: "肥／瘦", hint: "Chubby kid vs. thin kid" }
+];
+
+const STORAGE_KEY = 'lkg_flashcards_v4';
+let cards = loadCards();
+let activeCategory = 'all';
+let activeRhyme = 'all';
+
+// Study / Play state
+let playOrder = [];
+let playIndex = 0;
+let isFlipped = false;
+let hintVisible = false;
+
+// Matching state (Picture <-> English Word)
+let matchTiles = [];
+let selectedTileId = null;
+let matchedPairIds = new Set();
+let matchMoves = 0;
+let matchLocked = false;
+
+// Quiz state (Picture -> English Word)
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function loadCards() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_CARDS));
+}
+
+function persistCards() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+  document.getElementById('deckCountBadge').textContent = cards.length;
+  updateFilterCounts();
+}
+
+function matchesPhonicsCard(card) {
+  return card.category === 'phonics' || (card.rhyme && ['-an', '-at', '-en'].includes(card.rhyme));
+}
+
+function updateFilterCounts() {
+  document.getElementById('countAll').textContent = cards.length;
+  document.getElementById('countVocab').textContent = cards.filter(c => c.category === 'vocab').length;
+  document.getElementById('countPhonics').textContent = cards.filter(matchesPhonicsCard).length;
+  document.getElementById('countColour').textContent = cards.filter(c => c.category === 'colour').length;
+  document.getElementById('countOpposite').textContent = cards.filter(c => c.category === 'opposite').length;
+}
+
+function getFilteredCards() {
+  return cards.filter(c => {
+    if (activeCategory === 'all') return true;
+    if (activeCategory === 'phonics') {
+      if (!matchesPhonicsCard(c)) return false;
+      if (activeRhyme === 'all') return true;
+      return c.rhyme === activeRhyme;
+    }
+    return c.category === activeCategory;
+  });
+}
+
+function getCategoryLabel(cat) {
+  const map = {
+    vocab: 'Vocabulary',
+    phonics: 'Phonics Rime',
+    colour: 'Colour',
+    opposite: 'Opposite'
+  };
+  return map[cat] || 'Flashcard';
+}
+
+function refreshActiveMode() {
+  const activeSec = document.querySelector('.view-section.active').id;
+  if (activeSec === 'playSection') renderPlayCard();
+  else if (activeSec === 'matchSection') startMatchGame();
+  else if (activeSec === 'editSection') renderEditGrid();
+  else if (activeSec === 'quizSection') startQuiz();
+}
+
+function setCategoryFilter(cat) {
+  activeCategory = cat;
+  if (cat !== 'phonics') activeRhyme = 'all';
+
+  document.querySelectorAll('#sharedFilterBar [data-cat]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === cat);
+  });
+  document.getElementById('rhymeSubbar').classList.toggle('visible', cat === 'phonics');
+  document.querySelectorAll('#rhymeSubbar [data-rhyme]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.rhyme === activeRhyme);
+  });
+
+  playOrder = getFilteredCards();
+  playIndex = 0;
+  refreshActiveMode();
+}
+
+function setRhymeFilter(rhyme) {
+  activeRhyme = rhyme;
+  document.querySelectorAll('#rhymeSubbar [data-rhyme]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.rhyme === rhyme);
+  });
+  playOrder = getFilteredCards();
+  playIndex = 0;
+  refreshActiveMode();
+}
+
+function getCardVisualHTML(card) {
+  if (card.imageUrl && card.imageUrl.trim()) {
+    return `<img src="${escapeHtml(card.imageUrl)}" alt="${escapeHtml(card.question)}" onerror="this.outerHTML=getFallbackSvg('${escapeHtml(card.question)}')">`;
+  }
+  const key = card.question.trim().toLowerCase();
+  if (CARTOON_SVGS[key]) return CARTOON_SVGS[key];
+  return getFallbackSvg(card.question);
+}
+
+function getFallbackSvg(word) {
+  const initial = (word || '?').charAt(0).toUpperCase();
+  return `<svg viewBox="0 0 120 120"><rect x="16" y="16" width="88" height="88" rx="22" fill="#E6F0FA"/><text x="60" y="76" font-size="52" font-weight="800" text-anchor="middle" fill="#0066CC">${escapeHtml(initial)}</text></svg>`;
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(8px)';
+    toast.style.transition = 'all 0.25s ease';
+    setTimeout(() => toast.remove(), 250);
+  }, 2400);
+}
+
+function switchMode(mode) {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === mode);
+  });
+  document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+  document.getElementById(`${mode}Section`).classList.add('active');
+
+  if (mode === 'play') {
+    playOrder = getFilteredCards();
+    if (playIndex >= playOrder.length) playIndex = 0;
+    renderPlayCard();
+  } else if (mode === 'match') {
+    startMatchGame();
+  } else if (mode === 'quiz') {
+    startQuiz();
+  } else if (mode === 'edit') {
+    renderEditGrid();
+  }
+}
+
+// ==================== STUDY / PLAY MODE ====================
+function currentPlayCard() {
+  return playOrder[playIndex] || null;
+}
+
+function renderPlayCard() {
+  if (!playOrder.length) {
+    document.getElementById('playFrontImg').innerHTML = getFallbackSvg('?');
+    document.getElementById('playFrontWord').textContent = 'No cards in filter';
+    document.getElementById('playBackWordTitle').textContent = '';
+    document.getElementById('playBackAnswer').textContent = 'Select another filter';
+    document.getElementById('playBackSub').textContent = '';
+    document.getElementById('playProgressLabel').textContent = '0 of 0';
+    document.getElementById('playPercentLabel').textContent = '0%';
+    document.getElementById('playProgressFill').style.width = '0%';
+    return;
+  }
+
+  const card = currentPlayCard();
+  isFlipped = false;
+  hintVisible = false;
+  document.getElementById('flashcardScene').classList.remove('flipped');
+  document.getElementById('playHintBox').classList.remove('visible');
+
+  document.getElementById('playFrontBadge').textContent = getCategoryLabel(card.category);
+  document.getElementById('playBackBadge').textContent = `Word Meaning • ${getCategoryLabel(card.category)}`;
+
+  const rhymeTag = document.getElementById('playRhymeTag');
+  if (card.rhyme) {
+    rhymeTag.textContent = `Rime ${card.rhyme}`;
+    rhymeTag.style.display = 'inline-block';
+  } else {
+    rhymeTag.style.display = 'none';
+  }
+
+  document.getElementById('playFrontImg').innerHTML = getCardVisualHTML(card);
+  document.getElementById('playFrontWord').textContent = card.question;
+  document.getElementById('playBackWordTitle').textContent = card.question;
+  document.getElementById('playBackAnswer').textContent = card.answer;
+  document.getElementById('playBackSub').textContent = card.hint || 'Great job practicing!';
+  document.getElementById('playHintBox').textContent = card.hint ? `💡 ${card.hint}` : '💡 No hint added for this card.';
+
+  const total = playOrder.length;
+  const pct = Math.round(((playIndex + 1) / total) * 100);
+  document.getElementById('playProgressLabel').textContent = `Card ${playIndex + 1} of ${total}`;
+  document.getElementById('playPercentLabel').textContent = `${pct}%`;
+  document.getElementById('playProgressFill').style.width = `${pct}%`;
+}
+
+function flipCard() {
+  if (!playOrder.length) return;
+  isFlipped = !isFlipped;
+  document.getElementById('flashcardScene').classList.toggle('flipped', isFlipped);
+}
+
+function toggleHint() {
+  if (!playOrder.length) return;
+  hintVisible = !hintVisible;
+  document.getElementById('playHintBox').classList.toggle('visible', hintVisible);
+}
+
+function nextCard() {
+  if (!playOrder.length) return;
+  playIndex = (playIndex + 1) % playOrder.length;
+  renderPlayCard();
+}
+
+function prevCard() {
+  if (!playOrder.length) return;
+  playIndex = (playIndex - 1 + playOrder.length) % playOrder.length;
+  renderPlayCard();
+}
+
+function shuffleDeck() {
+  if (!playOrder.length) return;
+  for (let i = playOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [playOrder[i], playOrder[j]] = [playOrder[j], playOrder[i]];
+  }
+  playIndex = 0;
+  renderPlayCard();
+  showToast('🔀 Study deck shuffled!', 'info');
+}
+
+function speakText(text) {
+  if (!text || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text.replace(/\s*\/\s*/g, ' and '));
+  utter.lang = 'en-US';
+  utter.rate = 0.85;
+  window.speechSynthesis.speak(utter);
+}
+
+function speakCurrentWord() {
+  const card = currentPlayCard();
+  if (!card) return;
+  if (!('speechSynthesis' in window)) {
+    showToast('Speech not supported in this browser.', 'error');
+    return;
+  }
+  speakText(card.question);
+}
+
+// ==================== MATCHING MODE (PICTURE <-> ENGLISH WORD ONLY) ====================
+function startMatchGame() {
+  if (cards.length < 2) {
+    showToast('Please add at least 2 flashcards to play Matching!', 'error');
+    switchMode('edit');
+    return;
+  }
+
+  const filtered = getFilteredCards();
+  let sourcePool = filtered.length >= 2 ? [...filtered] : [...cards];
+
+  // Deduplicate by English word so two identical words (e.g., orange) never collide
+  const uniqueByWord = [];
+  const seenWords = new Set();
+  sourcePool.sort(() => Math.random() - 0.5).forEach(card => {
+    const norm = card.question.trim().toLowerCase();
+    if (!seenWords.has(norm)) {
+      seenWords.add(norm);
+      uniqueByWord.push(card);
+    }
+  });
+
+  const pairCount = Math.min(6, uniqueByWord.length);
+  const chosen = uniqueByWord.slice(0, pairCount);
+
+  const tiles = [];
+  chosen.forEach(card => {
+    tiles.push({ uid: `${card.id}-pic`, pairId: card.id, kind: 'Picture', card });
+    tiles.push({ uid: `${card.id}-word`, pairId: card.id, kind: 'Word', label: card.question });
+  });
+  tiles.sort(() => Math.random() - 0.5);
+
+  matchTiles = tiles;
+  selectedTileId = null;
+  matchedPairIds = new Set();
+  matchMoves = 0;
+  matchLocked = false;
+
+  const scopeLabel = activeCategory === 'phonics' && activeRhyme !== 'all'
+    ? `Phonics ${activeRhyme}`
+    : getCategoryLabel(activeCategory) || 'All Cards';
+  document.getElementById('matchScopeBadge').textContent =
+    activeCategory === 'all' ? 'All Cards' : `${scopeLabel}${filtered.length < 2 ? ' (Mixed)' : ''}`;
+  document.getElementById('matchCompleteBanner').classList.remove('visible');
+
+  renderMatchGrid();
+}
+
+function renderMatchGrid() {
+  const pairCount = matchTiles.length / 2;
+  const matchedCount = matchedPairIds.size;
+  const pct = pairCount ? Math.round((matchedCount / pairCount) * 100) : 0;
+
+  document.getElementById('matchMovesText').textContent = matchMoves;
+  document.getElementById('matchProgressLabel').textContent = `Matched ${matchedCount} of ${pairCount} pairs`;
+  document.getElementById('matchPercentLabel').textContent = `${pct}%`;
+  document.getElementById('matchProgressFill').style.width = `${pct}%`;
+
+  const grid = document.getElementById('matchGrid');
+  grid.innerHTML = matchTiles.map(tile => {
+    const isMatched = matchedPairIds.has(tile.pairId);
+    const isSelected = selectedTileId === tile.uid;
+    const contentHTML = tile.kind === 'Picture'
+      ? `<div class="match-pic-wrap">${getCardVisualHTML(tile.card)}</div>`
+      : `<span class="match-value">${escapeHtml(tile.label)}</span>`;
+
+    return `
+      <button id="tile-${tile.uid}" class="match-tile ${isMatched ? 'matched' : ''} ${isSelected ? 'selected' : ''}"
+        ${isMatched ? 'disabled' : ''} onclick="handleTileClick('${tile.uid}')">
+        <span class="match-kind">${isMatched ? '✓ Matched' : tile.kind}</span>
+        ${contentHTML}
+      </button>
+    `;
+  }).join('');
+}
+
+function handleTileClick(uid) {
+  if (matchLocked) return;
+  const tile = matchTiles.find(t => t.uid === uid);
+  if (!tile || matchedPairIds.has(tile.pairId)) return;
+
+  if (tile.kind === 'Word') speakText(tile.label);
+
+  if (!selectedTileId) {
+    selectedTileId = uid;
+    renderMatchGrid();
+    return;
+  }
+
+  if (selectedTileId === uid) {
+    selectedTileId = null;
+    renderMatchGrid();
+    return;
+  }
+
+  const firstTile = matchTiles.find(t => t.uid === selectedTileId);
+  matchMoves++;
+  document.getElementById('matchMovesText').textContent = matchMoves;
+
+  if (firstTile && firstTile.pairId === tile.pairId && firstTile.uid !== tile.uid) {
+    matchedPairIds.add(tile.pairId);
+    selectedTileId = null;
+    showToast('🎉 Great match!', 'success');
+    renderMatchGrid();
+
+    if (matchedPairIds.size === matchTiles.length / 2) {
+      document.getElementById('matchSummaryText').textContent =
+        `Completed all ${matchedPairIds.size} picture-word pairs in ${matchMoves} moves!`;
+      document.getElementById('matchCompleteBanner').classList.add('visible');
+    }
+  } else {
+    matchLocked = true;
+    const el1 = document.getElementById(`tile-${firstTile.uid}`);
+    const el2 = document.getElementById(`tile-${tile.uid}`);
+    if (el1) el1.classList.add('mismatch');
+    if (el2) el2.classList.add('mismatch');
+
+    setTimeout(() => {
+      selectedTileId = null;
+      matchLocked = false;
+      renderMatchGrid();
+    }, 550);
+  }
+}
+
+// ==================== QUIZ MODE (PICTURE -> ENGLISH WORD ONLY) ====================
+function startQuiz() {
+  if (cards.length < 4) {
+    showToast('Please add at least 4 flashcards to start a quiz!', 'error');
+    switchMode('edit');
+    return;
+  }
+  const filtered = getFilteredCards();
+  let pool = filtered.length >= 4 ? [...filtered] : [...cards];
+  pool.sort(() => Math.random() - 0.5);
+  quizQuestions = pool.slice(0, Math.min(10, pool.length));
+  quizIndex = 0;
+  quizScore = 0;
+
+  const scopeLabel = activeCategory === 'phonics' && activeRhyme !== 'all'
+    ? `Phonics ${activeRhyme}`
+    : getCategoryLabel(activeCategory) || 'All Cards';
+  document.getElementById('quizScopeBadge').textContent =
+    activeCategory === 'all' ? 'All Cards' : `${scopeLabel}${filtered.length < 4 ? ' (Mixed)' : ''}`;
+
+  document.getElementById('quizActiveCard').style.display = 'block';
+  document.getElementById('quizSummaryCard').style.display = 'none';
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  quizAnswered = false;
+  const qCard = quizQuestions[quizIndex];
+  const total = quizQuestions.length;
+  const pct = Math.round(((quizIndex + 1) / total) * 100);
+
+  document.getElementById('quizProgressLabel').textContent = `Question ${quizIndex + 1} of ${total}`;
+  document.getElementById('quizPercentLabel').textContent = `${pct}%`;
+  document.getElementById('quizProgressFill').style.width = `${pct}%`;
+  document.getElementById('quizScoreText').textContent = quizScore;
+
+  document.getElementById('quizImgBox').innerHTML = getCardVisualHTML(qCard);
+  document.getElementById('quizQuestionText').textContent = 'Look at the picture. Which English word is this?';
+
+  const qNorm = qCard.question.trim().toLowerCase();
+  const sameCatPool = cards.filter(c => c.question.trim().toLowerCase() !== qNorm && c.category === qCard.category);
+  const otherPool = cards.filter(c => c.question.trim().toLowerCase() !== qNorm && c.category !== qCard.category);
+
+  const uniqueDistractors = [];
+  const usedWords = new Set([qNorm]);
+  [...sameCatPool.sort(() => Math.random() - 0.5), ...otherPool.sort(() => Math.random() - 0.5)].forEach(c => {
+    const norm = c.question.trim().toLowerCase();
+    if (!usedWords.has(norm) && uniqueDistractors.length < 3) {
+      usedWords.add(norm);
+      uniqueDistractors.push(c);
+    }
+  });
+
+  const options = [qCard, ...uniqueDistractors].sort(() => Math.random() - 0.5);
+  const grid = document.getElementById('quizOptionsGrid');
+  grid.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt.question;
+    btn.onclick = () => selectQuizOption(btn, opt.question.trim().toLowerCase() === qNorm, qCard.question);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('quizFeedbackBox').className = 'quiz-feedback';
+}
+
+function selectQuizOption(btn, isCorrect, correctWord) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  speakText(correctWord);
+
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correctWord) b.classList.add('correct');
+  });
+
+  const fb = document.getElementById('quizFeedbackBox');
+  const fbText = document.getElementById('quizFeedbackText');
+
+  if (isCorrect) {
+    quizScore++;
+    document.getElementById('quizScoreText').textContent = quizScore;
+    fb.className = 'quiz-feedback correct';
+    fbText.textContent = `✅ Correct! It is "${correctWord}".`;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'quiz-feedback wrong';
+    fbText.textContent = `❌ Oops! The correct word is "${correctWord}".`;
+  }
+}
+
+function nextQuizQuestion() {
+  quizIndex++;
+  if (quizIndex >= quizQuestions.length) {
+    document.getElementById('quizActiveCard').style.display = 'none';
+    document.getElementById('quizSummaryCard').style.display = 'block';
+    const total = quizQuestions.length;
+    document.getElementById('quizFinalScore').textContent = `${quizScore} / ${total}`;
+    const ratio = quizScore / total;
+    document.getElementById('quizFinalMessage').textContent =
+      ratio === 1 ? '🏆 Perfect Score! Superstar!' :
+      ratio >= 0.7 ? '👏 Awesome work! Almost perfect!' :
+      '💪 Keep practicing, you are doing great!';
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+// ==================== EDIT MODE ====================
+function renderEditGrid() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const baseList = getFilteredCards();
+  const filtered = baseList.filter(c =>
+    c.question.toLowerCase().includes(query) ||
+    c.answer.toLowerCase().includes(query) ||
+    (c.rhyme && c.rhyme.toLowerCase().includes(query)) ||
+    (c.hint && c.hint.toLowerCase().includes(query))
+  );
+
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = filtered.map(card => `
+    <div class="grid-card">
+      <div>
+        <div class="grid-card-meta">
+          <span class="card-badge">${getCategoryLabel(card.category)}</span>
+          ${card.rhyme ? `<span class="rhyme-tag">${escapeHtml(card.rhyme)}</span>` : ''}
+        </div>
+        <div class="grid-card-thumb" onclick='openImageLightbox(${JSON.stringify(card).replace(/'/g, "&#39;")})'>
+          ${getCardVisualHTML(card)}
+        </div>
+        <div class="grid-card-title">${escapeHtml(card.question)}</div>
+        <div class="grid-card-answer">${escapeHtml(card.answer)}</div>
+        <div class="grid-card-hint">${escapeHtml(card.hint || 'No hint')}</div>
+      </div>
+      <div class="grid-card-actions">
+        <button class="btn btn-secondary btn-sm" onclick="openEditModal(${card.id})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCard(${card.id})">🗑️ Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleRhymeInput() {
+  const cat = document.getElementById('inputCategory').value;
+  document.getElementById('rhymeGroup').style.display = cat === 'phonics' ? 'block' : 'none';
+}
+
+function openEditModal(id = null) {
+  const modal = document.getElementById('editModal');
+  document.getElementById('cardForm').reset();
+  if (id !== null) {
+    const card = cards.find(c => c.id === id);
+    if (!card) return;
+    document.getElementById('editModalTitle').textContent = 'Edit Flashcard';
+    document.getElementById('editCardId').value = card.id;
+    document.getElementById('inputCategory').value = card.category || 'vocab';
+    document.getElementById('inputRhyme').value = card.rhyme || '-an';
+    document.getElementById('inputQuestion').value = card.question;
+    document.getElementById('inputAnswer').value = card.answer;
+    document.getElementById('inputHint').value = card.hint || '';
+    document.getElementById('inputImageUrl').value = card.imageUrl || '';
+  } else {
+    document.getElementById('editModalTitle').textContent = 'Create New Flashcard';
+    document.getElementById('editCardId').value = '';
+    document.getElementById('inputCategory').value = activeCategory === 'all' ? 'vocab' : activeCategory;
+    if (activeRhyme !== 'all') document.getElementById('inputRhyme').value = activeRhyme;
+  }
+  toggleRhymeInput();
+  modal.classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+}
+
+function saveFlashcard(e) {
+  e.preventDefault();
+  const idVal = document.getElementById('editCardId').value;
+  const category = document.getElementById('inputCategory').value;
+  const rhyme = category === 'phonics' ? document.getElementById('inputRhyme').value : '';
+  const question = document.getElementById('inputQuestion').value.trim();
+  const answer = document.getElementById('inputAnswer').value.trim();
+  const hint = document.getElementById('inputHint').value.trim();
+  const imageUrl = document.getElementById('inputImageUrl').value.trim();
+
+  if (!question || !answer) return;
+
+  if (idVal) {
+    const idx = cards.findIndex(c => c.id === Number(idVal));
+    if (idx !== -1) {
+      cards[idx] = { ...cards[idx], category, rhyme, question, answer, hint, imageUrl };
+      showToast('✅ Flashcard updated!', 'success');
+    }
+  } else {
+    const newId = cards.length ? Math.max(...cards.map(c => c.id)) + 1 : 1;
+    cards.unshift({ id: newId, category, rhyme, question, answer, hint, imageUrl });
+    showToast('✅ New flashcard created!', 'success');
+  }
+
+  persistCards();
+  playOrder = getFilteredCards();
+  renderEditGrid();
+  closeEditModal();
+}
+
+function deleteCard(id) {
+  if (cards.length <= 1) {
+    showToast('At least one flashcard must remain.', 'error');
+    return;
+  }
+  cards = cards.filter(c => c.id !== id);
+  persistCards();
+  playOrder = getFilteredCards();
+  if (playIndex >= playOrder.length) playIndex = 0;
+  renderEditGrid();
+  showToast('🗑️ Flashcard deleted.', 'info');
+}
+
+function resetDefaultDeck() {
+  cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+  activeCategory = 'all';
+  activeRhyme = 'all';
+  playOrder = getFilteredCards();
+  playIndex = 0;
+  persistCards();
+  setCategoryFilter('all');
+  renderEditGrid();
+  showToast('↺ Restored full LKG default deck!', 'success');
+}
+
+function openImageLightbox(card, hideWordInTitle = false) {
+  if (!card) return;
+  document.getElementById('imageModalTitle').textContent = hideWordInTitle ? 'Look closely at the picture' : card.question;
+  document.getElementById('imageModalPreview').innerHTML = getCardVisualHTML(card);
+  document.getElementById('imageModalCaption').textContent = hideWordInTitle ? '' : (card.hint || '');
+  document.getElementById('imageModal').classList.add('open');
+}
+
+function closeImageModal() {
+  document.getElementById('imageModal').classList.remove('open');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('.modal-overlay.open')) {
+    if (e.key === 'Escape') {
+      closeEditModal();
+      closeImageModal();
+    }
+    return;
+  }
+  if (!document.getElementById('playSection').classList.contains('active')) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    flipCard();
+  } else if (e.key === 'ArrowRight') {
+    nextCard();
+  } else if (e.key === 'ArrowLeft') {
+    prevCard();
+  }
+});
+
+// Initialize
+persistCards();
+playOrder = getFilteredCards();
+renderPlayCard();
+</script>
+</body>
+</html>
